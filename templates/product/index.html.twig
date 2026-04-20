@@ -1,0 +1,54 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Produits disponibles{% endblock %}
+
+{% block body %}
+    <h1 class="mb-4">Produits disponibles</h1>
+
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success">{{ message }}</div>
+    {% endfor %}
+
+    {% for message in app.flashes('error') %}
+        <div class="alert alert-danger">{{ message }}</div>
+    {% endfor %}
+
+    {% if productsData is empty %}
+        <div class="alert alert-info">Aucun produit disponible</div>
+    {% else %}
+        <table class="table table-bordered table-hover table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Nom</th>
+                    <th>Description</th>
+                    <th>Prix</th>
+                    <th>Type</th>
+                    <th>Vendeur</th>
+                    <th>Ville vendeur</th>
+                    <th>Commission</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for data in productsData %}
+                    {% set product = data.product %}
+                    <tr>
+                        <td>{{ product.name }}</td>
+                        <td>{{ product.description|default('')|slice(0, 50) }}</td>
+                        <td>{{ product.price|number_format(2) }} €</td>
+                        <td>{{ product.type }}</td>
+                        <td>{{ product.seller.name }}</td>
+                        <td>{{ product.seller.city }}</td>
+                        <td><span class="badge text-bg-warning">{{ data.commission }} €</span></td>
+                        <td>
+                            <form method="post" action="{{ path('product_sell', { id: product.id }) }}">
+                                <button type="submit" class="btn btn-danger btn-sm">Vendre</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+{% endblock %}
+
